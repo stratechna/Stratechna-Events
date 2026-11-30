@@ -33,3 +33,25 @@ ENV APP_NAME="Stratechna Events" \
 COPY branding/ficheiros/ /tmp/branding/ficheiros/
 COPY branding/aplicar.py /tmp/branding/aplicar.py
 RUN python3 /tmp/branding/aplicar.py && rm -rf /tmp/branding
+
+# Entrar com a palavra-passe da caixa de correio (30-11-2026), como no Docs, no Chat e no Sign.
+# Regra do Vítor: todas as apps do Orbit herdam as credenciais estabelecidas uma única vez.
+# O LoginService chama Caixa::preparar() antes do jwtAuth->attempt: se a caixa aceitar a palavra-passe,
+# ela é gravada no Events e o login segue como sempre. Falha o build se o padrão deixar de encaixar.
+COPY branding/stratechna/ /app/backend/app/Stratechna/
+RUN set -eu; \
+    F=/app/backend/app/Services/Domain/Auth/LoginService.php; \
+    python3 - "$F" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+a = "    public function authenticate(string $email, string $password, ?int $requestedAccountId): LoginResponse\n    {\n"
+assert s.count(a) == 1, "LoginService::authenticate mudou"
+s = s.replace(a, a + "        \\HiEvents\\Stratechna\\Caixa::preparar($email, $password);\n", 1)
+open(p, "w").write(s)
+PY
+RUN set -eu; \
+    php -l /app/backend/app/Stratechna/Caixa.php; \
+    php -l /app/backend/app/Services/Domain/Auth/LoginService.php; \
+    grep -q 'Stratechna\\Caixa::preparar' /app/backend/app/Services/Domain/Auth/LoginService.php; \
+    chown -R www-data:www-data /app/backend/app/Stratechna 2>/dev/null || true; \
+    echo "Entrada pela caixa: pronta"
