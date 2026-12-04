@@ -76,6 +76,10 @@ printf '%s' "$H" | grep -q '"VITE_APP_SECONDARY_COLOR":"#b20009"' && ok "cor de 
 echo "== por dentro =="
 docker exec $ID-app grep -q "Powered by Stratechna Events / <a" /app/backend/resources/views/vendor/mail/html/message.blade.php \
   && ok "emails: «Powered by Stratechna Events / Hi.Events»" || falha "atribuição dos emails em falta"
+docker exec $ID-app grep -q '"A spot has opened up!": "Abriu um lugar!"' /app/backend/lang/pt.json \
+  && ok "lista de espera: emails em português" || falha "lista de espera: emails sem tradução"
+N=$(docker exec $ID-app sh -c 'grep -l "Entrar na lista de espera — " /app/frontend/dist/*/assets/pt-*.js | wc -l')
+[ "$N" -ge 2 ] && ok "lista de espera: página pública em português ($N catálogos)" || falha "lista de espera: página pública sem tradução"
 N=$(docker exec $ID-app sh -c 'grep -rl "Hi\.Events" /app/frontend/dist | wc -l')
 [ "$N" = 0 ] && ok "frontend sem Hi.Events literal (só a atribuição protegida)" || falha "$N ficheiros do frontend com Hi.Events"
 N=$(docker exec $ID-app sh -c 'grep -rlF "H\\u0069.Events" /app/frontend/dist | wc -l')

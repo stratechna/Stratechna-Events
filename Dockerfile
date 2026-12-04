@@ -32,7 +32,9 @@ ENV APP_NAME="Stratechna Events" \
 # Imagens próprias (logótipos, favicons) e trocas por padrão com mínimo
 COPY branding/ficheiros/ /tmp/branding/ficheiros/
 COPY branding/aplicar.py /tmp/branding/aplicar.py
-RUN python3 /tmp/branding/aplicar.py && rm -rf /tmp/branding
+# Lista de espera (04-12-2026): emails e textos da página pública em PT-PT/ES/FR, data da oferta no fuso do evento
+COPY branding/lista_espera.py /tmp/branding/lista_espera.py
+RUN python3 /tmp/branding/aplicar.py && python3 /tmp/branding/lista_espera.py && rm -rf /tmp/branding
 
 # Entrar com a palavra-passe da caixa de correio (30-11-2026), como no Docs, no Chat e no Sign.
 # Regra do Vítor: todas as apps do Orbit herdam as credenciais estabelecidas uma única vez.
